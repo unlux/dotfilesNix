@@ -9,8 +9,7 @@
     ../modules/system/xserver.nix
     ../modules/system/zram.nix
     ../modules/networking/default.nix
-    # ../modules/gnome/default.nix
-    ../modules/kde/default.nix
+    # The desktop (modules/gnome or modules/kde) is chosen per host.
     ../modules/nix-helpers/default.nix
     ../modules/docker/default.nix
     inputs.nix-flatpak.nixosModules.nix-flatpak

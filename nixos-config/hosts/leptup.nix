@@ -9,6 +9,7 @@
 }: {
   imports = [
     ./base.nix
+    ../modules/kde/default.nix
     ../modules/system/kvm.nix
     ../modules/system/power.nix
     # ../modules/system/noisecancel.nix
@@ -65,7 +66,7 @@
 
   # xdg.portal.wlr.enable = true;
 
-  sops.defaultSopsFile = ../secrets/secrets.yaml;
+  sops.defaultSopsFile = ./secrets/secrets.yaml;
   sops.defaultSopsFormat = "yaml";
   sops.age.keyFile = "/etc/sops/age/keys.txt";
 
