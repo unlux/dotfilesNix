@@ -1,0 +1,197 @@
+# Dad's desktop, shared by `pc` and `leptup`.
+#
+# Reproduces what the PC actually ran (commit b3bc17c plus its local patches
+# from 2025-05-19), on stable nixpkgs. Deliberately independent of
+# hosts/base.nix and Lux's dev modules, so changes there cannot break it.
+# Bootloader, kernel, hardware and stateVersion stay in the host files.
+{
+  inputs,
+  lib,
+  pkgs,
+  hostname,
+  username,
+  ...
+}: {
+  imports = [
+    ../modules/system/pipewire.nix
+    ../modules/system/xserver.nix
+    ../modules/system/zram.nix
+    ../modules/gnome/default.nix
+    inputs.nix-flatpak.nixosModules.nix-flatpak
+    inputs.home-manager-stable.nixosModules.default
+  ];
+
+  nix.settings.experimental-features = ["nix-command" "flakes"];
+  nixpkgs.config = {
+    allowUnfree = true;
+    allowUnfreePredicate = _: true;
+  };
+
+  # --- Users -----------------------------------------------------------------
+  users = {
+    defaultUserShell = pkgs.zsh;
+    users.${username} = {
+      isNormalUser = true;
+      uid = 1000;
+      initialPassword = "jj"; # only applies when the account is first created
+      extraGroups = ["wheel" "networkmanager" "video"];
+    };
+  };
+
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    backupFileExtension = "hm-backup";
+    extraSpecialArgs = {inherit inputs;};
+    users.${username} = import ./dad-home.nix;
+  };
+
+  # --- Networking (the PC's May 2025 modules/networking) ----------------------
+  networking = {
+    hostName = hostname;
+    networkmanager = {
+      enable = true;
+      wifi.backend = lib.mkDefault "iwd";
+    };
+    firewall = {
+      enable = true;
+      allowedTCPPorts = [22 80 443 22000 21027 3131];
+      allowedUDPPorts = [22 80 443 22000 21027 3131 41641];
+      allowedTCPPortRanges = [{from = 1714; to = 1764;}];
+      allowedUDPPortRanges = [{from = 1714; to = 1764;}];
+      checkReversePath = "loose";
+      trustedInterfaces = ["tailscale0"];
+    };
+  };
+
+  services.tailscale = {
+    enable = true;
+    extraUpFlags = ["--shields-up" "--operator=${username}" "--ssh"];
+  };
+
+  services.openssh = {
+    enable = true;
+    settings = {
+      X11Forwarding = true;
+      PermitRootLogin = "no";
+      PasswordAuthentication = true;
+    };
+  };
+
+  # --- Printing: HP LaserJet M1005 over USB ----------------------------------
+  services.printing = {
+    enable = true;
+    drivers = [pkgs.hplipWithPlugin];
+  };
+  hardware.printers = {
+    ensurePrinters = [
+      {
+        name = "HP-LaserJet-M1005";
+        description = "Hewlett-Packard HP LaserJet M1005";
+        deviceUri = "hp:/usb/HP_LaserJet_M1005?serial=KJ69PN2";
+        model = "HP/hp-laserjet_m1005.ppd.gz";
+      }
+    ];
+    ensureDefaultPrinter = "HP-LaserJet-M1005";
+  };
+
+  # --- Shell and editor -------------------------------------------------------
+  programs.zsh = {
+    enable = true;
+    autosuggestions.enable = true;
+    syntaxHighlighting.enable = true;
+    enableCompletion = true;
+  };
+  programs.neovim = {
+    enable = true;
+    defaultEditor = true;
+    viAlias = true;
+    vimAlias = true;
+  };
+
+  # nix-ld lets downloaded Linux binaries run (the PC's nix-helpers module).
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [gcc stdenv.cc.cc zlib fuse3 icu nss openssl curl expat libunwind];
+  };
+
+  # --- Flatpak ----------------------------------------------------------------
+  services.flatpak = {
+    enable = true;
+    packages = ["com.github.tchx84.Flatseal"];
+    overrides.global.Context.sockets = ["wayland" "!x11" "!fallback-x11"];
+  };
+
+  # --- Fonts, time, locale ----------------------------------------------------
+  fonts = {
+    fontDir.enable = true;
+    fontconfig.enable = true;
+    packages = [pkgs.nerd-fonts.commit-mono];
+  };
+
+  time.timeZone = "Asia/Kolkata";
+  i18n.defaultLocale = "en_US.UTF-8";
+  i18n.extraLocaleSettings = lib.genAttrs [
+    "LC_ADDRESS"
+    "LC_IDENTIFICATION"
+    "LC_MEASUREMENT"
+    "LC_MONETARY"
+    "LC_NAME"
+    "LC_NUMERIC"
+    "LC_PAPER"
+    "LC_TELEPHONE"
+    "LC_TIME"
+  ] (_: "en_IN");
+
+  boot.kernel.sysctl."kernel.sysrq" = 1; # alt+sysrq+f triggers the OOM killer
+
+  # --- Packages (the PC's list) -----------------------------------------------
+  environment.systemPackages = with pkgs; [
+    # apps Dad uses
+    microsoft-edge
+    chromium
+    wezterm
+    mpv
+    gnome-software
+    flatpak
+
+    # tools
+    home-manager
+    python3
+    bat
+    fastfetch
+    fzf
+    gnumake
+    rsync
+    wget
+    yadm
+    git
+    file
+    gawk
+    tree
+    appimage-run
+    ntfs3g
+    p7zip
+    unzip
+    zip
+    lshw
+    pciutils
+    usbutils
+    xdg-utils
+    btop
+    iotop
+    carapace
+    vivid
+    zoxide
+    tcpdump
+    inetutils
+    rclone
+
+    # nix helpers
+    nix-output-monitor
+    nh
+    nvd
+    nixpkgs-fmt
+    alejandra
+  ];
+}

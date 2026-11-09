@@ -1,92 +1,28 @@
-{
-  inputs,
-  config,
-  pkgs,
-  pkgs-stable,
-  system,
-  ...
-}: {
+# Dad's desktop PC: Gigabyte H410M S2, Intel, GeForce GT 710 (nouveau).
+{pkgs, ...}: {
   imports = [
-    ./base.nix
-    inputs.home-manager.nixosModules.default
+    ../profiles/dad-desktop.nix
     ./pc-hardware.nix
   ];
+
+  boot.loader = {
+    efi.canTouchEfiVariables = true;
+    grub = {
+      enable = true;
+      efiSupport = true;
+      device = "nodev";
+      configurationLimit = 30;
+    };
+  };
+
+  boot.kernelPackages = pkgs.linuxPackages_6_6; # 6.6 LTS, as the PC has run since 2025-05
 
   services.sunshine = {
     enable = true;
     autoStart = true;
-    capSysAdmin = true; # only needed for Wayland -- omit this when using with Xorg
+    capSysAdmin = true; # needed on Wayland
     openFirewall = true;
-    package = pkgs.sunshine.override {
-      cudaSupport = true;
-    };
-  };
-
-  services.printing = {
-    enable = true;
-    drivers = [pkgs.hplipWithPlugin];
-  };
-
-  # system.autoUpgrade.enable = true;
-  # system.autoUpgrade.allowReboot = false;
-
-  environment.systemPackages =
-    (with pkgs; [
-      ])
-    ++ (with pkgs-stable; [
-      # wezterm
-      microsoft-edge
-      chromium
-      # virt-manager
-      home-manager
-      python3
-      bat
-      fastfetch
-      fzf
-      gnumake
-      mpv
-      wget
-      yadm
-
-      # utils
-      lshw
-      pciutils
-      usbutils
-      xdg-utils
-
-      # archive tools
-      p7zip
-      unzip
-      zip
-
-      # miscellaneous tools
-      git
-      ntfs3g
-      ripgrep # recursively searches directories for a regex pattern
-      cowsay
-      file
-      gawk
-      tree
-      appimage-run
-
-      # system monitoring tools
-      btop # replacement of htop/nmon
-      iotop # io monitoring
-      carapace
-      vivid
-    ]);
-
-  nixpkgs.config.permittedInsecurePackages = [
-    "dotnet-runtime-6.0.36"
-  ];
-
-  # xdg.portal.wlr.enable = true;
-
-  home-manager = {
-    extraSpecialArgs = {inherit inputs;};
-    users = {
-      lux = import ./home.nix;
-    };
+    package = pkgs.sunshine.override {cudaSupport = true;};
   };
 
   # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion

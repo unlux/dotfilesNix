@@ -3,10 +3,13 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-25.11";
+    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    # Matches nixpkgs-stable; used by the stable family hosts (pc, leptup).
+    home-manager-stable.url = "github:nix-community/home-manager/release-26.05";
+    home-manager-stable.inputs.nixpkgs.follows = "nixpkgs-stable";
 
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
@@ -83,9 +86,28 @@
         allowUnfreePredicate = _: true;
       };
     };
+
+    # Family machines (Dad's PC and laptop): stable nixpkgs, Dad's own
+    # home-manager config, none of the dev tooling.
+    mkFamilyHost = hostname: hostModule:
+      nixpkgs-stable.lib.nixosSystem {
+        specialArgs = {
+          inherit hostname inputs outputs system;
+          username = "lux";
+        };
+        modules = [
+          hostModule
+          {nixpkgs.hostPlatform = system;}
+        ];
+      };
   in {
     nixosConfigurations = {
-      leptup = nixpkgs.lib.nixosSystem {
+      pc = mkFamilyHost "pc" ./hosts/pc.nix;
+      leptup = mkFamilyHost "leptup" ./hosts/leptup.nix;
+
+      # Lux's former dev setup for the ASUS laptop (now Dad's `leptup`).
+      # Kept building so it does not rot; not deployed anywhere.
+      leptup-lux = nixpkgs.lib.nixosSystem {
         specialArgs = {
           hostname = "leptup";
           username = "lux";
@@ -93,7 +115,7 @@
           pkgs-stable = mkPkgsStable system;
         };
         modules = [
-          ./hosts/leptup.nix # > Our main nixos configuration file
+          ./hosts/leptup-lux.nix # > Our main nixos configuration file
           disko.nixosModules.disko
           ./hosts/disk.nix # disko config file
           {
@@ -106,20 +128,6 @@
           # auto-cpufreq.nixosModules.default
         ];
       };
-
-      # pc = nixpkgs.lib.nixosSystem {
-      #   system = "x86_64-linux";
-      #   specialArgs = {
-      #     hostname = "pc";
-      #     username = "lux";
-      #     inherit inputs outputs pkgs-stable system;
-      #   };
-      #   modules = [
-      #     # > Our main nixos configuration file <
-      #     ./hosts/pc.nix
-      #     # inputs.home-manager.nixosModules.default
-      #   ];
-      # };
     };
 
     # Standalone home-manager configuration entrypoint
