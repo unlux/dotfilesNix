@@ -36,7 +36,7 @@
   # `wheel` because that would let his account read it.
   users.users.${username} = {
     uid = 1001;
-    description = "Dad";
+    description = "Subhash"; # shown on the login screen
   };
   users.users.lux.linger = true; # T3 and the work services run without a login
 
