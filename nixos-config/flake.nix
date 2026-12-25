@@ -87,12 +87,11 @@
       };
 
     # Family machines (Dad's PC and laptop): stable nixpkgs, Dad's own
-    # home-manager config, none of the dev tooling.
-    mkFamilyHost = hostname: hostModule:
+    # home-manager config, none of the dev tooling. `username` is Dad's account.
+    mkFamilyHost = hostname: username: hostModule:
       nixpkgs-stable.lib.nixosSystem {
         specialArgs = {
-          inherit hostname inputs outputs system;
-          username = "lux";
+          inherit hostname inputs outputs system username;
         };
         modules = [
           hostModule
@@ -101,8 +100,8 @@
       };
   in {
     nixosConfigurations = {
-      pc = mkFamilyHost "pc" ./hosts/pc.nix;
-      leptup = mkFamilyHost "leptup" ./hosts/leptup.nix;
+      pc = mkFamilyHost "pc" "lux" ./hosts/pc.nix;
+      leptup = mkFamilyHost "leptup" "dad" ./hosts/leptup.nix;
 
       # Lux's former dev setup for the ASUS laptop (now Dad's `leptup`).
       # Kept building so it does not rot; not deployed anywhere.

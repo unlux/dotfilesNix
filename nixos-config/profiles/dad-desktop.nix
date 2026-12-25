@@ -30,16 +30,29 @@
   # --- Users -----------------------------------------------------------------
   users = {
     defaultUserShell = pkgs.zsh;
-    users.${username} = {
-      isNormalUser = true;
-      uid = 1000;
-      # No password here: this repo is public. After a reinstall, set one with
-      # `nixos-enter --root /mnt -c "passwd lux"` before the first boot.
-      extraGroups = ["wheel" "networkmanager" "video"];
-      openssh.authorizedKeys.keys = [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAD+teOhPuZYB+GNNV6eMP/MxGlPn/FIUwDzgobJePGE lux@macbook"
-      ];
-    };
+    # Dad's account. On `pc` that is `lux`, so there these two merge into one; on
+    # `leptup` he has his own. No passwords here: this repo is public. After a
+    # reinstall, set them with `nixos-enter --root /mnt -c "passwd <user>"`
+    # before the first boot.
+    users = lib.mkMerge [
+      {
+        ${username} = {
+          isNormalUser = true;
+          extraGroups = ["networkmanager" "video"];
+        };
+      }
+      # Lux administers every family host.
+      {
+        lux = {
+          isNormalUser = true;
+          uid = 1000;
+          extraGroups = ["wheel" "networkmanager" "video"];
+          openssh.authorizedKeys.keys = [
+            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAD+teOhPuZYB+GNNV6eMP/MxGlPn/FIUwDzgobJePGE lux@macbook"
+          ];
+        };
+      }
+    ];
   };
 
   home-manager = {
@@ -80,7 +93,7 @@
 
   services.tailscale = {
     enable = true;
-    extraUpFlags = ["--shields-up" "--operator=${username}" "--ssh"];
+    extraUpFlags = ["--shields-up" "--operator=lux" "--ssh"];
   };
 
   services.openssh = {

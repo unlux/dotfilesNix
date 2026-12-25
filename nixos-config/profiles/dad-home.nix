@@ -15,8 +15,6 @@
   };
 in {
   home = {
-    username = "lux";
-    homeDirectory = "/home/lux";
     stateVersion = "26.05";
     packages = [pkgs.gnomeExtensions.dash-to-panel];
   };

@@ -1,8 +1,9 @@
-# Dad's laptop: ASUS TUF Gaming A17 FA706IC (Ryzen 7 4800H, Radeon + RTX 3050).
+# Dad's laptop, shared with Lux's work: ASUS TUF Gaming A17 FA706IC (Ryzen 7 4800H, Radeon + RTX 3050).
 # Clean install 2026-11-08: GPT, 1G ESP + ext4 root, systemd-boot.
 {
   inputs,
   lib,
+  username,
   ...
 }: {
   imports = [
@@ -30,6 +31,30 @@
     systemd-boot.enable = true;
     efi.canTouchEfiVariables = true;
   };
+
+  # Dad logs in as himself. Lux's account keeps the work setup, and he is not in
+  # `wheel` because that would let his account read it.
+  users.users.${username} = {
+    uid = 1001;
+    description = "Dad";
+  };
+  users.users.lux.linger = true; # T3 and the work services run without a login
+
+  # Lux is often connected over SSH. Without this, GNOME would ask Dad for
+  # Lux's password to shut down or restart.
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (subject.user == "${username}" && subject.local && subject.active &&
+          (action.id == "org.freedesktop.login1.power-off-multiple-sessions" ||
+           action.id == "org.freedesktop.login1.reboot-multiple-sessions")) {
+        return polkit.Result.YES;
+      }
+    });
+  '';
+
+  # Closing the lid while plugged in must not stop Lux's work. On battery it
+  # still suspends.
+  services.logind.settings.Login.HandleLidSwitchExternalPower = "ignore";
 
   # The saved Wi-Fi profile was made under wpa_supplicant, and this laptop is
   # only reachable over Wi-Fi, so do not move it to iwd remotely.

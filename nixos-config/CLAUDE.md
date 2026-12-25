@@ -12,6 +12,8 @@ This is a NixOS configuration (dotfiles) using Nix Flakes for three hosts:
 | `pc` | Dad's desktop (Gigabyte H410M S2) | `nixpkgs-stable` (26.05) |
 | `leptup-lux` | Lux's former dev setup for the same laptop. Evaluated, not deployed | `nixpkgs` (unstable) |
 
+On `leptup` Dad has his own account, `dad` (no sudo), and `lux` is Lux's admin and work account. On `pc` Dad's account is `lux`. `flake.nix` passes Dad's account name to `mkFamilyHost` as `username`.
+
 `leptup` and `pc` share `profiles/dad-desktop.nix` (system) and `profiles/dad-home.nix` (home-manager). They do not import `hosts/base.nix`, so dev changes cannot break them. Dad should notice no change between the two machines, so keep his desktop, apps and folder layout as they are. The stack described below is `leptup-lux` unless it says otherwise.
 
 It provides declarative, reproducible system and user environment management across desktop environment, development tools, gaming, containerization, and GPU management.
