@@ -160,6 +160,20 @@
 
   boot.kernel.sysctl."kernel.sysrq" = 1; # alt+sysrq+f triggers the OOM killer
 
+  # Open files in the same apps as on his PC. System-wide defaults, so what he
+  # picks in "Open with" still wins.
+  xdg.mime.defaultApplications = {
+    "image/jpeg" = "org.gnome.Loupe.desktop";
+    "image/png" = "org.gnome.Loupe.desktop";
+    "audio/mpeg" = "org.gnome.Totem.desktop";
+    "video/mp4" = "org.gnome.Totem.desktop";
+    "application/pdf" = "org.gnome.Evince.desktop";
+    "application/zip" = "org.gnome.FileRoller.desktop";
+    "text/html" = "microsoft-edge.desktop";
+    "x-scheme-handler/http" = "microsoft-edge.desktop";
+    "x-scheme-handler/https" = "microsoft-edge.desktop";
+  };
+
   # --- Packages (the PC's list) -----------------------------------------------
   environment.systemPackages = with pkgs; [
     # apps Dad uses
@@ -169,6 +183,11 @@
     mpv
     gnome-software
     flatpak
+    # GNOME 50 ships Showtime and Papers instead and no archive manager. These
+    # are the ones he knows.
+    totem
+    evince
+    file-roller
 
     # tools
     home-manager
