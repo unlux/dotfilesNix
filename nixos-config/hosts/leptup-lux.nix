@@ -109,7 +109,7 @@
         cudaSupport = true;
       };
       settings = {
-        adapter_name = "/dev/dri/card2";  # NVIDIA GPU that owns DP-1
+        adapter_name = "/dev/dri/card2"; # NVIDIA GPU that owns DP-1
         encoder = "nvenc";
         output_name = "DP-1";
       };

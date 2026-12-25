@@ -33,8 +33,12 @@
     users.${username} = {
       isNormalUser = true;
       uid = 1000;
-      initialPassword = "jj"; # only applies when the account is first created
+      # No password here: this repo is public. After a reinstall, set one with
+      # `nixos-enter --root /mnt -c "passwd lux"` before the first boot.
       extraGroups = ["wheel" "networkmanager" "video"];
+      openssh.authorizedKeys.keys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAD+teOhPuZYB+GNNV6eMP/MxGlPn/FIUwDzgobJePGE lux@macbook"
+      ];
     };
   };
 
@@ -57,8 +61,18 @@
       enable = true;
       allowedTCPPorts = [22 80 443 22000 21027 3131];
       allowedUDPPorts = [22 80 443 22000 21027 3131 41641];
-      allowedTCPPortRanges = [{from = 1714; to = 1764;}];
-      allowedUDPPortRanges = [{from = 1714; to = 1764;}];
+      allowedTCPPortRanges = [
+        {
+          from = 1714;
+          to = 1764;
+        }
+      ];
+      allowedUDPPortRanges = [
+        {
+          from = 1714;
+          to = 1764;
+        }
+      ];
       checkReversePath = "loose";
       trustedInterfaces = ["tailscale0"];
     };
@@ -74,7 +88,8 @@
     settings = {
       X11Forwarding = true;
       PermitRootLogin = "no";
-      PasswordAuthentication = true;
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
     };
   };
 

@@ -4,7 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a comprehensive NixOS configuration (dotfiles) using Nix Flakes for a personal laptop system (hostname: `leptup`). It provides declarative, reproducible system and user environment management across desktop environment, development tools, gaming, containerization, and GPU management.
+This is a NixOS configuration (dotfiles) using Nix Flakes for three hosts:
+
+| Flake host | Machine | Channel |
+|---|---|---|
+| `leptup` | Dad's laptop (ASUS TUF A17), ext4 on a plain install, no disko | `nixpkgs-stable` (26.05) |
+| `pc` | Dad's desktop (Gigabyte H410M S2) | `nixpkgs-stable` (26.05) |
+| `leptup-lux` | Lux's former dev setup for the same laptop. Evaluated, not deployed | `nixpkgs` (unstable) |
+
+`leptup` and `pc` share `profiles/dad-desktop.nix` (system) and `profiles/dad-home.nix` (home-manager). They do not import `hosts/base.nix`, so dev changes cannot break them. Dad should notice no change between the two machines, so keep his desktop, apps and folder layout as they are. The stack described below is `leptup-lux` unless it says otherwise.
+
+It provides declarative, reproducible system and user environment management across desktop environment, development tools, gaming, containerization, and GPU management.
 
 **Primary Tech Stack:**
 - **OS**: NixOS (unstable + stable channels)
@@ -28,14 +38,16 @@ nixos-config/
 ├── Justfile                   # Task runner commands for build/deploy/updates
 ├── hosts/                     # Host-specific configurations
 │   ├── base.nix              # Shared system configuration (all hosts)
-│   ├── leptup.nix            # Active laptop config (imports base + modules)
+│   ├── leptup.nix            # Dad's laptop (imports profiles/dad-desktop.nix)
+│   ├── leptup-lux.nix        # Lux's former dev config (imports base + modules)
 │   ├── leptup-hardware.nix   # Laptop hardware config (CPU, GPU, etc)
 │   ├── disk.nix              # Disko declarative disk layout (btrfs + zstd, subvolumes)
 │   ├── home.nix              # Home-manager user environment (Zsh, Git, IDEs, etc)
 │   ├── secrets/
 │   │   └── secrets.yaml      # Encrypted secrets (SOPS + age)
-│   ├── pc.nix                # Desktop config (commented out)
-│   └── pc-hardware.nix       # Desktop hardware config (commented out)
+│   ├── pc.nix                # Dad's desktop (imports profiles/dad-desktop.nix)
+│   └── pc-hardware.nix       # Desktop hardware config
+├── profiles/                  # Dad's shared desktop and home-manager config
 ├── modules/                   # 18 reusable NixOS modules
 │   ├── system/               # Core system: power (TLP), audio (PipeWire), Bluetooth, X11/Wayland
 │   ├── gnome/                # GNOME desktop environment setup
@@ -66,7 +78,7 @@ nixos-config/
 ## Key Architectural Patterns
 
 ### 1. **Module System**
-Each subsystem is isolated in a dedicated module under `modules/`. The active host (`leptup.nix`) imports:
+Each subsystem is isolated in a dedicated module under `modules/`. `leptup-lux.nix` imports:
 - `base.nix` (shared config)
 - Individual modules via `imports = [...]` pattern
 - Special args propagated through `specialArgs` for access to `hostname`, `username`, `pkgs`, etc.
@@ -180,6 +192,8 @@ nvd diff /run/current-system result  # Compare system generations
 
 ## Disko: Declarative Disk Partitioning
 
+Disko applies to `leptup-lux` only. Dad's `leptup` uses the filesystem UUIDs in `hosts/leptup.nix`.
+
 ### Fresh System Installation with Disko
 
 For a complete guide to installing NixOS using disko, see **DISKO_INSTALL.md**.
@@ -194,7 +208,7 @@ cd nixos-config
 sudo nix run github:nix-community/disko -- --mode disko ./hosts/disk.nix
 
 # 3. Install NixOS from flake
-sudo nixos-install --flake '.#leptup' --root /mnt
+sudo nixos-install --flake '.#leptup-lux' --root /mnt
 
 # 4. Reboot and finish setup
 sudo reboot

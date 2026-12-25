@@ -85,7 +85,7 @@
     defaultEditor = true;
     viAlias = true;
     vimAlias = true;
-    withNodeJs = false;  # Not needed for LazyVim (Lua-native)
+    withNodeJs = false; # Not needed for LazyVim (Lua-native)
     withPython3 = false; # Not needed for LazyVim (Lua-native)
   };
   # programs.nix-index.enableZshIntegration = true;

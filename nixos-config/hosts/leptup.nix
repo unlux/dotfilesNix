@@ -31,6 +31,10 @@
     efi.canTouchEfiVariables = true;
   };
 
+  # The saved Wi-Fi profile was made under wpa_supplicant, and this laptop is
+  # only reachable over Wi-Fi, so do not move it to iwd remotely.
+  networking.networkmanager.wifi.backend = "wpa_supplicant";
+
   # Radeon drives the screen; the RTX 3050 renders on demand (PRIME offload).
   easyNvidia = {
     enable = true;

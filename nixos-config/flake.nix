@@ -74,18 +74,17 @@
   }: let
     inherit (self) outputs;
     system = "x86_64-linux";
-    username = "lux";
-    inherit (nixpkgs) lib;
 
     # Helper to create configured pkgs-stable lazily
     # Only evaluates when pkgs-stable is actually accessed in modules
-    mkPkgsStable = system: import nixpkgs-stable {
-      inherit system;
-      config = {
-        allowUnfree = true;
-        allowUnfreePredicate = _: true;
+    mkPkgsStable = system:
+      import nixpkgs-stable {
+        inherit system;
+        config = {
+          allowUnfree = true;
+          allowUnfreePredicate = _: true;
+        };
       };
-    };
 
     # Family machines (Dad's PC and laptop): stable nixpkgs, Dad's own
     # home-manager config, none of the dev tooling.
