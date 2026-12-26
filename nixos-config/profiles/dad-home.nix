@@ -16,7 +16,27 @@
 in {
   home = {
     stateVersion = "26.05";
-    packages = [pkgs.gnomeExtensions.dash-to-panel];
+    packages = [
+      pkgs.gnomeExtensions.dash-to-panel
+      pkgs.rustdesk-flutter
+    ];
+  };
+
+  # Lets Lux help over RustDesk while Dad is logged in. It runs as Dad, not as
+  # the root service, so it never reaches Lux's session or the login screen.
+  # The server, its key and the password are set in ~/.config/rustdesk.
+  systemd.user.services.rustdesk = {
+    Unit = {
+      Description = "RustDesk, for remote help";
+      After = ["graphical-session.target"];
+      PartOf = ["graphical-session.target"];
+    };
+    Service = {
+      ExecStart = "${pkgs.rustdesk-flutter}/bin/rustdesk --server";
+      Restart = "on-failure";
+      RestartSec = 10;
+    };
+    Install.WantedBy = ["graphical-session.target"];
   };
 
   dconf.settings = {
@@ -29,6 +49,7 @@ in {
     "org/gnome/shell" = {
       enabled-extensions = ["dash-to-panel@jderose9.github.com"];
       favorite-apps = [
+        "helium.desktop"
         "microsoft-edge.desktop"
         "chromium-browser.desktop"
         "org.gnome.Nautilus.desktop"

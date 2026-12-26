@@ -28,6 +28,10 @@
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
     zen-browser.inputs.nixpkgs.follows = "nixpkgs";
 
+    # Not in nixpkgs. Repackages Helium's own release tarball.
+    helium.url = "github:amaanq/helium-flake";
+    helium.inputs.nixpkgs.follows = "nixpkgs-stable";
+
     nix-flatpak.url = "github:gmodena/nix-flatpak";
 
     auto-cpufreq.url = "github:AdnanHodzic/auto-cpufreq";

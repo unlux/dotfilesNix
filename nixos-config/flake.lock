@@ -396,6 +396,26 @@
         "type": "gitlab"
       }
     },
+    "helium": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-stable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797855445,
+        "narHash": "sha256-zPakfVd5gYHDEdW4VhDPxrS8ElPaA7fSk5qnPjEyH8A=",
+        "owner": "amaanq",
+        "repo": "helium-flake",
+        "rev": "f58b0dc0c9992b3221124fc5216e05e8ca0e420c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "amaanq",
+        "repo": "helium-flake",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -704,6 +724,7 @@
         "codex-cli": "codex-cli",
         "determinate": "determinate",
         "disko": "disko",
+        "helium": "helium",
         "home-manager": "home-manager",
         "home-manager-stable": "home-manager-stable",
         "nix-flatpak": "nix-flatpak",
