@@ -3,6 +3,7 @@
 {
   inputs,
   lib,
+  pkgs,
   username,
   ...
 }: {
@@ -60,12 +61,27 @@
   # only reachable over Wi-Fi, so do not move it to iwd remotely.
   networking.networkmanager.wifi.backend = "wpa_supplicant";
 
-  # Radeon drives the screen; the RTX 3050 renders on demand (PRIME offload).
+  # The NVIDIA GPU stays off, for stability. The Radeon drives the built-in
+  # screen and HDMI; only a USB-C display needs the NVIDIA one. For GPU work run
+  # `sudo reboot-gpu`, or pick the "nvidia" entry in the boot menu. The next
+  # normal reboot turns the GPU off again.
   easyNvidia = {
     enable = true;
+    gpuOff = lib.mkDefault true;
     withIntegratedGPU = true;
     desktopEnvironment = "gnome";
   };
+  specialisation.nvidia.configuration = {
+    system.nixos.tags = ["nvidia"];
+    easyNvidia.gpuOff = false;
+  };
+  environment.systemPackages = [
+    (pkgs.writeShellScriptBin "reboot-gpu" ''
+      set -eu
+      gen=$(readlink /nix/var/nix/profiles/system | sed -E 's/^system-([0-9]+)-link$/\1/')
+      exec systemctl reboot --boot-loader-entry="nixos-generation-$gen-specialisation-nvidia.conf" "$@"
+    '')
+  ];
   hardware.nvidia.prime = {
     amdgpuBusId = "PCI:5:0:0";
     nvidiaBusId = "PCI:1:0:0";

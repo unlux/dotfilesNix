@@ -16,6 +16,8 @@ On `leptup` Dad has his own account, `dad` (no sudo), and `lux` is Lux's admin a
 
 `leptup` and `pc` share `profiles/dad-desktop.nix` (system) and `profiles/dad-home.nix` (home-manager). They do not import `hosts/base.nix`, so dev changes cannot break them. Dad should notice no change between the two machines, so keep his desktop, apps and folder layout as they are. The stack described below is `leptup-lux` unless it says otherwise.
 
+On `leptup` the NVIDIA GPU is off by default (`easyNvidia.gpuOff`). `sudo reboot-gpu` boots the `nvidia` specialisation once; the next normal reboot turns the GPU off again.
+
 **Changelog:** the commit messages on `main` are the changelog, and `main` is the config the machines run. Commit straight to `main`, one change per commit. Start the subject with the host or area (`leptup:`, `pc:`, `gnome:`). In the body, say what changed, why, and whether it is installed yet. If a machine was patched by hand, commit that patch here too. `git log -- nixos-config/hosts/leptup.nix nixos-config/profiles` shows the history of Dad's laptop.
 
 It provides declarative, reproducible system and user environment management across desktop environment, development tools, gaming, containerization, and GPU management.
