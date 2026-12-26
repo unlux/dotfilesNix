@@ -1,7 +1,21 @@
 # Dad's home-manager config: his GNOME look, declared so it survives reinstalls.
 # Only the keys listed here are managed; everything else in his dconf is his.
 # Values come from his PC's own dconf (backup of 2026-11-07).
-{pkgs, ...}: let
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}: let
+  # Dad's browser. Bookmarks and extensions live in his profile, not here, so
+  # extensions update themselves. Helium itself updates with
+  # `nix flake update helium` and a rebuild. Widevine is for streaming sites.
+  # New tabs open his start page, a local file, so they work offline.
+  helium = inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.helium-widevine.override {
+    commandLineArgs = "--ozone-platform-hint=auto --custom-ntp=file://${config.home.homeDirectory}/.config/start-page/index.html";
+  };
+  rustdesk = inputs.nixpkgs-fresh.legacyPackages.${pkgs.stdenv.hostPlatform.system}.rustdesk-flutter;
+
   # dash-to-panel keys its per-screen settings by "<vendor>-<serial>".
   screens = [
     "PHL-UHB1312029327" # the PC's Philips monitor
@@ -18,7 +32,8 @@ in {
     stateVersion = "26.05";
     packages = [
       pkgs.gnomeExtensions.dash-to-panel
-      pkgs.rustdesk-flutter
+      helium
+      rustdesk
     ];
   };
 
@@ -32,7 +47,7 @@ in {
       PartOf = ["graphical-session.target"];
     };
     Service = {
-      ExecStart = "${pkgs.rustdesk-flutter}/bin/rustdesk --server";
+      ExecStart = "${rustdesk}/bin/rustdesk --server";
       Restart = "on-failure";
       RestartSec = 10;
     };

@@ -189,15 +189,8 @@
 
   # --- Packages (the PC's list) -----------------------------------------------
   environment.systemPackages = with pkgs; [
-    # Dad's browser. Bookmarks and extensions live in his profile, not here, so
-    # extensions update themselves. Helium itself updates with
-    # `nix flake update helium` and a rebuild. Widevine is for streaming sites.
-    (inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.helium-widevine.override {
-      commandLineArgs = "--ozone-platform-hint=auto";
-    })
-
     # apps Dad uses
-    microsoft-edge # his old browser, kept until he is settled in Helium
+    microsoft-edge # his old browser, kept until he is settled in Helium (dad-home.nix)
     chromium
     wezterm
     mpv

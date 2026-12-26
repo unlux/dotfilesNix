@@ -28,6 +28,10 @@
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
     zen-browser.inputs.nixpkgs.follows = "nixpkgs";
 
+    # For apps that must stay newer than stable. RustDesk 1.4.5 in 26.05 has
+    # published critical holes. Update with `nix flake update nixpkgs-fresh`.
+    nixpkgs-fresh.url = "github:nixos/nixpkgs/nixos-unstable";
+
     # Not in nixpkgs. Repackages Helium's own release tarball.
     helium.url = "github:amaanq/helium-flake";
     helium.inputs.nixpkgs.follows = "nixpkgs-stable";
