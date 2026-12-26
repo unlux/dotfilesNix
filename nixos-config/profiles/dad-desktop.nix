@@ -11,7 +11,9 @@
   hostname,
   username,
   ...
-}: {
+}: let
+  rustdesk = inputs.nixpkgs-fresh.legacyPackages.${pkgs.stdenv.hostPlatform.system}.rustdesk-flutter;
+in {
   imports = [
     ../modules/system/pipewire.nix
     ../modules/system/xserver.nix
@@ -123,6 +125,27 @@
     ensureDefaultPrinter = "HP-LaserJet-M1005";
   };
 
+  # --- RustDesk ---------------------------------------------------------------
+  # Runs as whoever is logged in on the screen, not as the root service, so each
+  # account is its own device and the login screen is never reachable. RustDesk
+  # makes its ID from the network card, so a second account on one machine needs
+  # its own `id` in RustDesk.toml. The server, ID and password are set in
+  # ~/.config/rustdesk; without that file it does not start, because it would
+  # register with RustDesk's public server.
+  systemd.user.services.rustdesk = {
+    description = "RustDesk, for remote access";
+    after = ["graphical-session.target"];
+    partOf = ["graphical-session.target"];
+    wantedBy = ["graphical-session.target"];
+    enableDefaultPath = false; # keep the session's own PATH
+    unitConfig.ConditionPathExists = "%h/.config/rustdesk/RustDesk2.toml";
+    serviceConfig = {
+      ExecStart = "${rustdesk}/bin/rustdesk --server";
+      Restart = "on-failure";
+      RestartSec = 10;
+    };
+  };
+
   # --- Shell and editor -------------------------------------------------------
   programs.zsh = {
     enable = true;
@@ -201,6 +224,8 @@
     totem
     evince
     file-roller
+
+    rustdesk
 
     # tools
     home-manager

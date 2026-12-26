@@ -14,7 +14,6 @@
   helium = inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.helium-widevine.override {
     commandLineArgs = "--ozone-platform-hint=auto --custom-ntp=file://${config.home.homeDirectory}/.config/start-page/index.html";
   };
-  rustdesk = inputs.nixpkgs-fresh.legacyPackages.${pkgs.stdenv.hostPlatform.system}.rustdesk-flutter;
 
   # dash-to-panel keys its per-screen settings by "<vendor>-<serial>".
   screens = [
@@ -33,25 +32,7 @@ in {
     packages = [
       pkgs.gnomeExtensions.dash-to-panel
       helium
-      rustdesk
     ];
-  };
-
-  # Lets Lux help over RustDesk while Dad is logged in. It runs as Dad, not as
-  # the root service, so it never reaches Lux's session or the login screen.
-  # The server, its key and the password are set in ~/.config/rustdesk.
-  systemd.user.services.rustdesk = {
-    Unit = {
-      Description = "RustDesk, for remote help";
-      After = ["graphical-session.target"];
-      PartOf = ["graphical-session.target"];
-    };
-    Service = {
-      ExecStart = "${rustdesk}/bin/rustdesk --server";
-      Restart = "on-failure";
-      RestartSec = 10;
-    };
-    Install.WantedBy = ["graphical-session.target"];
   };
 
   dconf.settings = {
