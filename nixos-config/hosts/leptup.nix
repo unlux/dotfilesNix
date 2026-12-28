@@ -57,6 +57,20 @@
   # still suspends.
   services.logind.settings.Login.HandleLidSwitchExternalPower = "ignore";
 
+  # Remote login over RDP, for when nobody is at the laptop to approve RustDesk.
+  # It opens the login screen in a session of its own. The firewall does not open
+  # 3389, so only the tailnet (a trusted interface) reaches it. The certificate
+  # and RDP password are set once with `grdctl --system`, in
+  # /var/lib/gnome-remote-desktop.
+  systemd.services.gnome-remote-desktop.wantedBy = ["graphical.target"];
+
+  # GNOME suspends after 15 idle minutes even on mains power, which would cut off
+  # remote access. Dad's account already had this; make it every account's default.
+  services.desktopManager.gnome.extraGSettingsOverrides = ''
+    [org.gnome.settings-daemon.plugins.power]
+    sleep-inactive-ac-type='nothing'
+  '';
+
   # The saved Wi-Fi profile was made under wpa_supplicant, and this laptop is
   # only reachable over Wi-Fi, so do not move it to iwd remotely.
   networking.networkmanager.wifi.backend = "wpa_supplicant";
